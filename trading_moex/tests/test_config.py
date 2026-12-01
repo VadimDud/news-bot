@@ -20,7 +20,7 @@ def test_live_config_rejects_live_without_credentials(monkeypatch):
     monkeypatch.setattr(config, "POLL_INTERVAL", 60)
     monkeypatch.setattr(config, "WATCH_TICKERS", ["SBER"])
     monkeypatch.setattr(config, "TRADER_MAX_POSITION_PCT", 50.0)
-    monkeypatch.setattr(config, "TINKOFF_API_TOKEN", "")
+    monkeypatch.setattr(config, "TINKOFF_SANDBOX_TOKEN", "")
     errors, _ = config.live_config_issues(
         dry_run=False,
         web_password_configured=False,
@@ -28,7 +28,7 @@ def test_live_config_rejects_live_without_credentials(monkeypatch):
     )
 
     assert any("TRADER_WEB_PASSWORD" in error for error in errors)
-    assert any("TINKOFF_API_TOKEN" in error for error in errors)
+    assert any("TINKOFF_SANDBOX_TOKEN" in error for error in errors)
 
 
 def test_live_config_rejects_invalid_limits(monkeypatch):

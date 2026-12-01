@@ -20,13 +20,14 @@ MOEX_LOGIN = os.environ.get("MOEX_LOGIN", "")
 MOEX_PASSWORD = os.environ.get("MOEX_PASSWORD", "")
 
 # T-Bank Invest API (live-торговля)
-TINKOFF_API_TOKEN = os.environ.get("TINKOFF_API_TOKEN", "")
+TINKOFF_SANDBOX_TOKEN = os.environ.get("TINKOFF_SANDBOX_TOKEN", "")
+TINKOFF_SANDBOX_TARGET = "sandbox-invest-public-api.tbank.ru:443"
 # Доверять российским корневым CA (сертификаты Минцифры, вкл. по умолчанию).
 # Выключите, если T-Bank недоступен через стандартную проверку сертификатов.
 TINKOFF_SSL_RU_CA = os.environ.get("TINKOFF_SSL_RU_CA", "true").lower() in ("1", "true")
 
 # Live-режим
-DRY_RUN = os.environ.get("TRADER_DRY_RUN", "true").lower() == "true"
+DRY_RUN = True
 POLL_INTERVAL = int(os.environ.get("TRADER_POLL_INTERVAL", "60"))
 WATCH_TICKERS = [t.strip() for t in os.environ.get("TRADER_WATCH_TICKERS", "SBER,LKOH").split(",") if t.strip()]
 TRADER_QUANTITY = os.environ.get("TRADER_QUANTITY", "1")
@@ -50,6 +51,8 @@ def live_config_issues(
     errors: list[str] = []
     warnings: list[str] = []
     live = not (DRY_RUN if dry_run is None else dry_run)
+    if live:
+        errors.append("Sandbox is read-only; orders are disabled")
 
     if POLL_INTERVAL <= 0:
         errors.append("TRADER_POLL_INTERVAL должен быть больше нуля")
@@ -64,9 +67,9 @@ def live_config_issues(
     if live and not web_password_configured:
         errors.append("TRADER_WEB_PASSWORD не задан для LIVE-режима")
     if token_configured is None:
-        token_configured = bool(TINKOFF_API_TOKEN)
+        token_configured = bool(TINKOFF_SANDBOX_TOKEN)
     if live and not token_configured:
-        errors.append("TINKOFF_API_TOKEN не задан для LIVE-режима")
+        errors.append("TINKOFF_SANDBOX_TOKEN не задан для LIVE-режима")
     return errors, warnings
 
 # Веб-дашборд

@@ -18,7 +18,7 @@ async def _resolve_figis(tickers: tuple[str, ...]) -> dict[str, str]:
 
     tinkoff_ssl.install_ru_ca()
     result: dict[str, str] = {}
-    async with AsyncClient(token=settings.tinkoff_token(), app_name="moex-adaptive-readonly") as client:
+    async with AsyncClient(token=settings.tinkoff_token(), target=config.TINKOFF_SANDBOX_TARGET, app_name="moex-adaptive-readonly") as client:
         for ticker in tickers:
             response = await client.instruments.find_instrument(query=ticker)
             matches = [item for item in response.instruments if item.ticker.upper() == ticker and item.figi]
@@ -34,7 +34,7 @@ async def market_data_loop() -> None:
         return
     token = __import__("app.settings", fromlist=["tinkoff_token"]).tinkoff_token()
     if not token:
-        logger.warning("Read-only market-data stream unavailable: TINKOFF_API_TOKEN missing")
+        logger.warning("Read-only market-data stream unavailable: TINKOFF_SANDBOX_TOKEN missing")
         return
     tickers = tuple(t.upper() for t in config.WATCH_TICKERS)
     try:

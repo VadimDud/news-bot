@@ -33,7 +33,7 @@ def collect():
                 api_trading_available=status.api_trade_available_flag,
                 limit_orders_available=status.limit_order_available_flag,
                 market_orders_available=status.market_order_available_flag)
-    with Client(os.environ['TINKOFF_API_TOKEN'], target=INVEST_GRPC_API_SANDBOX) as client:
+    with Client(os.environ['TINKOFF_SANDBOX_TOKEN'], target=INVEST_GRPC_API_SANDBOX) as client:
         share = quote(UID, 'SBER')
         candidates = []
         try:

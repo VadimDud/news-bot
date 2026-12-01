@@ -338,15 +338,15 @@ def _tbank_div_rows(div_resp) -> list[dict] | None:
 def _refresh_ticker_dividends(ticker: str) -> str | None:
     """Загрузка дивидендов с T-Bank Invest API. Текст ошибки или None."""
     global _div_token_warned
-    token = trading_config.TINKOFF_API_TOKEN
+    token = trading_config.TINKOFF_SANDBOX_TOKEN
     if not token:
         if not _div_token_warned:
-            logger.warning("TINKOFF_API_TOKEN не задан — автозагрузка дивидендов отключена (TRADER_SIGNALS_AUTO_DIVIDENDS=true)")
+            logger.warning("TINKOFF_SANDBOX_TOKEN не задан — автозагрузка дивидендов отключена (TRADER_SIGNALS_AUTO_DIVIDENDS=true)")
             _div_token_warned = True
         return None
     try:
         from tinkoff.invest import Client
-        with Client(token=token, app_name="moex-trader") as client:
+        with Client(token=token, target=trading_config.TINKOFF_SANDBOX_TARGET, app_name="moex-trader") as client:
             resp = client.instruments.find_instrument(query=ticker)
             # Точное совпадение тикера + акция; fallback запрещен (чтобы не picking another instrument type)
             matches = [

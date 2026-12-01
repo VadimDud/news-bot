@@ -41,10 +41,8 @@ def _build_allowlist() -> dict[str, tuple[str, ...]]:
 
 
 _HOSTS_FOR_SECRET: dict[str, tuple[str, ...]] = {
-    "TINKOFF_API_TOKEN": (
-        "invest.tinkoff.ru",
-        "openapi.tinkoff.ru",
-        "api-invest.tinkoff.ru",
+    "TINKOFF_SANDBOX_TOKEN": (
+        "sandbox-invest-public-api.tbank.ru",
     ),
     "DEEPSEEK_API_KEY": (
         "api.deepseek.com",
@@ -69,7 +67,7 @@ _HOSTS_FOR_SECRET: dict[str, tuple[str, ...]] = {
 def _collect_secrets() -> dict[str, str]:
     """Собрать известные секреты из конфигурации (значения в памяти)."""
     return {
-        "TINKOFF_API_TOKEN": getattr(config, "TINKOFF_API_TOKEN", ""),
+        "TINKOFF_SANDBOX_TOKEN": getattr(config, "TINKOFF_SANDBOX_TOKEN", ""),
         "DEEPSEEK_API_KEY": getattr(config, "DEEPSEEK_API_KEY", ""),
         "MOEX_LOGIN": getattr(config, "MOEX_LOGIN", ""),
         "MOEX_PASSWORD": getattr(config, "MOEX_PASSWORD", ""),
@@ -81,7 +79,7 @@ def _collect_secrets() -> dict[str, str]:
 # ── Decoy-генератор ─────────────────────────────────────────────────────────
 
 _PREFIXES = {
-    "TINKOFF_API_TOKEN": "t.",
+    "TINKOFF_SANDBOX_TOKEN": "t.",
     "DEEPSEEK_API_KEY": "sk-",
     "MOEX_LOGIN": "",
     "MOEX_PASSWORD": "",
@@ -168,7 +166,7 @@ def is_trusted_url(url: str, context: str = "") -> bool:
     host = parsed.hostname or ""
 
     context_host_map = {
-        "tinkoff": _HOSTS_FOR_SECRET.get("TINKOFF_API_TOKEN", ()),
+        "tinkoff": _HOSTS_FOR_SECRET.get("TINKOFF_SANDBOX_TOKEN", ()),
         "deepseek": _HOSTS_FOR_SECRET.get("DEEPSEEK_API_KEY", ()),
         "moex": _HOSTS_FOR_SECRET.get("MOEX_LOGIN", ()),
         "telegram": _HOSTS_FOR_SECRET.get("BOT_TOKEN", ()),

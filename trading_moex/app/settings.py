@@ -8,21 +8,16 @@ live-цикл и загрузка данных читают эффективно
 from . import config, storage
 
 _ENV_FALLBACK = {
-    "TINKOFF_API_TOKEN": lambda: config.TINKOFF_API_TOKEN,
     "MOEX_LOGIN": lambda: config.MOEX_LOGIN,
     "MOEX_PASSWORD": lambda: config.MOEX_PASSWORD,
     "TRADER_WEB_PASSWORD": lambda: config.WEB_PASSWORD,
 }
 
 # Секретные настройки (маскируются в форме)
-SECRET_KEYS = ("TINKOFF_API_TOKEN", "MOEX_PASSWORD", "TRADER_WEB_PASSWORD")
+SECRET_KEYS = ("MOEX_PASSWORD", "TRADER_WEB_PASSWORD")
 
 # Все настройки, редактируемые через дашборд: key -> описание для формы
 EDITABLE = {
-    "TINKOFF_API_TOKEN": {
-        "label": "T-Bank Invest API-токен",
-        "hint": "Токен из https://www.tinkoff.ru/invest/settings/ (Invest API). Нужен для live-торговли.",
-    },
     "TRADER_WEB_PASSWORD": {
         "label": "Пароль входа в дашборд",
         "hint": "Задайте при первом входе, если TRADER_WEB_PASSWORD не указан в .env.",
@@ -52,7 +47,7 @@ def set(key: str, value: str) -> None:
 
 
 def tinkoff_token() -> str:
-    return get("TINKOFF_API_TOKEN")
+    return config.TINKOFF_SANDBOX_TOKEN
 
 
 def moex_login() -> str:

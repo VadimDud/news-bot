@@ -38,7 +38,7 @@ def report_startup_state(live_trader) -> None:
         logger.info("Сканер %-9s: enabled=%s, run_on_startup=%s", name, enabled, on_startup)
     logger.info("Live: dry_run=%s, token=%s, стратегия=%s, навыки=%s(%s)",
                 config.DRY_RUN,
-                "задан" if config.TINKOFF_API_TOKEN else "не задан",
+                "задан" if config.TINKOFF_SANDBOX_TOKEN else "не задан",
                 live_trader.strategy,
                  config.TRADER_SKILLS_ENABLED, config.TRADER_SKILLS_MODE)
     from app import settings as app_settings
@@ -131,7 +131,7 @@ async def main() -> None:
     )
 
     if not app_settings.tinkoff_token():
-        logger.warning("TINKOFF_API_TOKEN не задан — live-торговля недоступна, только бэктест")
+        logger.warning("TINKOFF_SANDBOX_TOKEN не задан — live-торговля недоступна, только бэктест")
 
     # Запустить фоновый сканер сигналов (ежедневно после открытия рынка)
     signal_task: asyncio.Task | None = None

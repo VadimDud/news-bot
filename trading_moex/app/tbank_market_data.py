@@ -113,7 +113,8 @@ class TBankMarketDataAdapter:
         self.status.update(state="CONNECTING")
         while True:
             try:
-                async with AsyncClient(token=self._token, app_name="moex-adaptive-readonly") as client:
+                from .config import TINKOFF_SANDBOX_TARGET
+                async with AsyncClient(token=self._token, target=TINKOFF_SANDBOX_TARGET, app_name="moex-adaptive-readonly") as client:
                     stream = client.market_data_stream.market_data_stream()
                     await self._subscribe(stream)
                     self.status.update(state="STREAMING", last_error=None)

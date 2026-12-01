@@ -55,7 +55,7 @@ def test_report_startup_state_logs_without_secrets(caplog):
         mc.TRADER_MTF_ENABLED = True
         mc.TRADER_MTF_RUN_ON_STARTUP = False
         mc.DRY_RUN = True
-        mc.TINKOFF_API_TOKEN = ""
+        mc.TINKOFF_SANDBOX_TOKEN = ""
         mc.TRADER_SKILLS_ENABLED = True
         mc.TRADER_SKILLS_MODE = "shadow"
         mc.WATCH_TICKERS = ["SBER", "LKOH"]

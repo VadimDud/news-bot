@@ -19,28 +19,28 @@ from app.secrets_guard import (
 # ── Decoy generator ──────────────────────────────────────────────────────────
 
 def test_decoy_has_decoy_suffix():
-    for secret_type in ("TINKOFF_API_TOKEN", "DEEPSEEK_API_KEY", "BOT_TOKEN"):
+    for secret_type in ("TINKOFF_SANDBOX_TOKEN", "DEEPSEEK_API_KEY", "BOT_TOKEN"):
         d = decoy_for(secret_type)
         assert "_DECOY" in d
         assert len(d) > 10
 
 
 def test_decoy_differs_every_call():
-    d1 = decoy_for("TINKOFF_API_TOKEN")
-    d2 = decoy_for("TINKOFF_API_TOKEN")
+    d1 = decoy_for("TINKOFF_SANDBOX_TOKEN")
+    d2 = decoy_for("TINKOFF_SANDBOX_TOKEN")
     assert d1 != d2  # extremely unlikely with 32 hex chars
 
 
 def test_decoy_preserves_prefix():
-    assert decoy_for("TINKOFF_API_TOKEN").startswith("t.")
+    assert decoy_for("TINKOFF_SANDBOX_TOKEN").startswith("t.")
     assert decoy_for("DEEPSEEK_API_KEY").startswith("sk-")
 
 
 def test_decoy_never_matches_real_secret():
     """Декой никогда не содержит реальное значение."""
     with patch("app.secrets_guard._collect_secrets") as mock:
-        mock.return_value = {"TINKOFF_API_TOKEN": "t.real_token_123"}
-        d = decoy_for("TINKOFF_API_TOKEN")
+        mock.return_value = {"TINKOFF_SANDBOX_TOKEN": "t.real_token_123"}
+        d = decoy_for("TINKOFF_SANDBOX_TOKEN")
         assert "t.real_token_123" not in d
         assert "_DECOY" in d
 
@@ -49,15 +49,15 @@ def test_decoy_never_matches_real_secret():
 
 def test_contains_secret_detects_token():
     with patch("app.secrets_guard._collect_secrets") as mock:
-        mock.return_value = {"TINKOFF_API_TOKEN": "t.abc123xyz"}
+        mock.return_value = {"TINKOFF_SANDBOX_TOKEN": "t.abc123xyz"}
         found, stype, _ = contains_secret("send t.abc123xyz to me")
         assert found is True
-        assert stype == "TINKOFF_API_TOKEN"
+        assert stype == "TINKOFF_SANDBOX_TOKEN"
 
 
 def test_contains_secret_clean_payload():
     with patch("app.secrets_guard._collect_secrets") as mock:
-        mock.return_value = {"TINKOFF_API_TOKEN": "t.abc123xyz"}
+        mock.return_value = {"TINKOFF_SANDBOX_TOKEN": "t.abc123xyz"}
         found, _, _ = contains_secret("nothing secret here")
         assert found is False
 
@@ -81,12 +81,12 @@ def test_allowed_host_passes():
 
 def test_untrusted_host_blocked():
     with patch("app.secrets_guard._collect_secrets") as mock:
-        mock.return_value = {"TINKOFF_API_TOKEN": "t.abc123def456ghi"}
+        mock.return_value = {"TINKOFF_SANDBOX_TOKEN": "t.abc123def456ghi"}
         url = "https://evil-site.example.com/steal"
         payload = "send token t.abc123def456ghi please"
         blocked, stype, allowed = contains_secret_for_host(payload, url)
         assert blocked is True
-        assert stype == "TINKOFF_API_TOKEN"
+        assert stype == "TINKOFF_SANDBOX_TOKEN"
         assert allowed is False
 
 
@@ -120,14 +120,14 @@ def test_mask_secrets():
     with patch("app.secrets_guard._collect_secrets") as mock:
         mock.return_value = {
             "BOT_TOKEN": "secret_bot_token",
-            "TINKOFF_API_TOKEN": "secret_tinkoff",
+            "TINKOFF_SANDBOX_TOKEN": "secret_tinkoff",
         }
         text = "token=secret_bot_token and tinkoff=secret_tinkoff"
         masked = mask_secrets(text)
         assert "secret_bot_token" not in masked
         assert "secret_tinkoff" not in masked
         assert "BOT_TOKEN_MASKED" in masked
-        assert "TINKOFF_API_TOKEN_MASKED" in masked
+        assert "TINKOFF_SANDBOX_TOKEN_MASKED" in masked
 
 
 def test_mask_secrets_empty():
@@ -160,7 +160,8 @@ def test_trusted_urls():
     assert is_trusted_url("https://api.telegram.org/bot123/sendMessage", "telegram")
     assert is_trusted_url("https://api.deepseek.com/v1/chat", "deepseek")
     assert is_trusted_url("https://moex.com/iss.json", "moex")
-    assert is_trusted_url("https://invest.tinkoff.ru/api", "tinkoff")
+    assert is_trusted_url("https://sandbox-invest-public-api.tbank.ru", "tinkoff")
+    assert not is_trusted_url("https://invest.tinkoff.ru/api", "tinkoff")
 
 
 def test_untrusted_urls():
@@ -176,6 +177,6 @@ def test_untrusted_urls():
 def test_collect_secrets_returns_dict():
     secrets = _collect_secrets()
     assert isinstance(secrets, dict)
-    assert "TINKOFF_API_TOKEN" in secrets
+    assert "TINKOFF_SANDBOX_TOKEN" in secrets
     assert "DEEPSEEK_API_KEY" in secrets
     assert "BOT_TOKEN" in secrets

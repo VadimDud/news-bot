@@ -49,7 +49,7 @@ def main() -> int:
         
         while retry_count < MAX_RETRIES:
             try:
-                with Client(os.environ["TINKOFF_API_TOKEN"], target=INVEST_GRPC_API_SANDBOX) as client:
+                with Client(os.environ["TINKOFF_SANDBOX_TOKEN"], target=INVEST_GRPC_API_SANDBOX) as client:
                     instrument_id = "e6123145-9665-43e0-8413-cd61b8aa9b13"
                     cursor = start
                     

@@ -87,7 +87,7 @@ def test_settings_roundtrip(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "trader.db")
     storage.init_db()
 
-    settings.set("TINKOFF_API_TOKEN", "tok-123")
+    monkeypatch.setattr(config, "TINKOFF_SANDBOX_TOKEN", "tok-123")
     settings.set("MOEX_LOGIN", "  user@moex.ru  ")
     settings.set("TRADER_WEB_PASSWORD", "secret")
 
@@ -1435,5 +1435,4 @@ def test_config_auto_dividends_exists():
     from trading_moex.app import config
     assert hasattr(config, "TRADER_SIGNALS_AUTO_DIVIDENDS")
     assert config.TRADER_SIGNALS_AUTO_DIVIDENDS is True
-
 

@@ -273,6 +273,8 @@ class LiveTrader:
         self.status["entries"] = {}
 
     def set_dry_run(self, dry_run: bool) -> None:
+        if not dry_run:
+            raise RuntimeError("Sandbox is read-only; orders are disabled")
         if self.running and bool(dry_run) != self.dry_run:
             raise RuntimeError("Сначала остановите live-цикл перед сменой режима")
         self.dry_run = bool(dry_run)
@@ -298,11 +300,13 @@ class LiveTrader:
         self._log("Circuit breaker сброшен вручную; baseline будет установлен при запуске")
 
     async def start(self) -> None:
+        if not self.dry_run:
+            raise RuntimeError("Sandbox is read-only; orders are disabled")
         async with self._lock:
             if self.running:
                 return
             if not app_settings.tinkoff_token():
-                raise RuntimeError("TINKOFF_API_TOKEN не задан — live-торговля недоступна")
+                raise RuntimeError("TINKOFF_SANDBOX_TOKEN не задан — live-торговля недоступна")
             errors, warnings = config.live_config_issues(
                 dry_run=self.dry_run,
                 web_password_configured=bool(app_settings.get("TRADER_WEB_PASSWORD")),
@@ -361,7 +365,7 @@ class LiveTrader:
         tinkoff_ssl.install_ru_ca()
 
         self.tickers = _watchlist()
-        async with AsyncClient(token=app_settings.tinkoff_token(), app_name="moex-trader") as client:
+        async with AsyncClient(token=app_settings.tinkoff_token(), target=config.TINKOFF_SANDBOX_TARGET, app_name="moex-trader") as client:
             accounts = await client.users.get_accounts()
             if not accounts.accounts:
                 raise RuntimeError("Нет доступных счетов в T-Bank")
@@ -974,24 +978,7 @@ class LiveTrader:
             raise
 
     async def _post_market_order(self, client, account_id: str, figi: str, quantity: int, action: str) -> None:
-        from tinkoff.invest import MoneyValue, OrderDirection, OrderType
-
-        direction = (
-            OrderDirection.ORDER_DIRECTION_BUY if action == "buy"
-            else OrderDirection.ORDER_DIRECTION_SELL
-        )
-        kwargs = dict(
-            quantity=quantity,
-            price=MoneyValue(units=0, nano=0),
-            direction=direction,
-            account_id=account_id,
-            order_type=OrderType.ORDER_TYPE_MARKET,
-            order_id=uuid.uuid4().hex,
-        )
-        try:
-            return await client.orders.post_order(**kwargs, instrument_id=figi)
-        except TypeError:
-            return await client.orders.post_order(**kwargs, figi=figi)
+        raise RuntimeError("Sandbox is read-only; orders are disabled")
 
     def _log(self, message: str) -> None:
         entry = {"time": datetime.now(timezone.utc).isoformat(), "message": message}

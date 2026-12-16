@@ -1,0 +1,9 @@
+[Unit]
+Description=Archive SBER sandbox candle observations (no study admission)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B %h/tech_news_bot/trading_moex/scripts/archive_sber_observations.py
+ExecStartPost=/usr/bin/python3 -B %h/tech_news_bot/trading_moex/scripts/collect_sber_2000.py
+TimeoutStartSec=210
+UMask=0077

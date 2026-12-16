@@ -1,0 +1,10 @@
+[Unit]
+Description=Hourly archive of SBER 5min and 15min observations
+
+[Timer]
+OnCalendar=*-*-* *:10:00 UTC
+AccuracySec=5s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

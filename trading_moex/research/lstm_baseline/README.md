@@ -431,6 +431,86 @@ the selected window. Each run is diagnostic; repeated historical validation is
 not prospective evidence, and no profitability claim is possible from these
 classification metrics.
 
+## Offline Diagnostic Probability Export (2026-11-18)
+
+A separately versioned **offline diagnostic full-bar LSTM probability export path** is now
+available for research and debugging, without modifying active enrollment or frozen checkouts.
+
+### Usage
+
+After a completed prospective evaluation (status=completed, 2000 forward bars), export
+per-bar predictions for analysis:
+
+```bash
+python3 scripts/export_lstm_diagnostic_probabilities.py \
+  --enrollment <enrollment-dir> \
+  --evaluation <evaluation-dir> \
+  --output <new-output-dir>
+```
+
+### What It Does
+
+1. **Validates frozen contracts**: enrollment and evaluation manifests must match on
+   parameters, database, timezone, and data hashes.
+2. **Reconstructs training**: fits scaler on frozen 500-bar training partition (end of history).
+3. **Diagnostic retraining**: trains an LSTM classifier on historical training data.
+   This is separate retraining for analysis only; the original frozen models are not
+   modified or reused. PyTorch is required; there is no fallback model.
+4. **Generates predictions**: per-bar probabilities for all forward decision timestamps
+   (no outcome labels; probabilities are decision-only inference).
+5. **Records provenance**: manifest contains hashes of enrollment, evaluation, inputs,
+   outputs, model parameters, and boundaries.
+
+### Output Artifacts
+
+- **manifest.json**: Run metadata with hashes, boundaries, parameter contract, failure reason
+- **predictions.jsonl**: Exactly 2000 full-bar rows with `partition=forward`, decision timestamp and LSTM probability
+
+### Honest Provenance
+
+- Explicitly marked `"diagnostic_only": true` in manifest
+- Does NOT claim prospective edge or trading approval
+- Does NOT use or modify frozen enrollment/evaluation models; retrains separately
+- Does NOT load or deploy live models; no connection to trading systems
+- Sources are recorded: enrollment/evaluation directory paths and manifest hashes
+- Training data boundary is frozen and explicitly documented
+- All predictions are derived from causal feature context only and contain no outcome labels
+- Scaler is fit only on training data; future data is scaled using frozen scaler
+
+### Fail-Closed Safeguards
+
+The export will not proceed unless:
+- Both enrollment and evaluation manifests exist and are valid (exit_status=0)
+- Parameters, database, and timezone match exactly between enrollment and evaluation
+- History CSV hash matches enrollment record
+- Forward CSV hash matches evaluation record
+- History has at least 500 bars (training minimum)
+- Forward has exactly 2000 bars
+- All timestamps are UTC-naive and strictly ordered
+- All generated probabilities are finite and in [0, 1]
+
+If any check fails, the script exits with status 1, preserves artifacts with failure reason,
+and does not create incomplete outputs.
+
+### Limitations
+
+- Diagnostic only; classification probabilities do not imply executable returns or edge.
+- No slippage, commission, queue position, or market microstructure modeling.
+- The exporter retrains on frozen historical data and is not the prospective runner's frozen model evaluation.
+- No parameter selection on forward/test data; all parameters are frozen before export.
+- Model is retrained from scratch, not applied from frozen checkpoint; results are offline analysis only.
+- Not live-tradeable or integrated with execution systems; separate study tool.
+- It is not comparable to the prospective enrollment's frozen evaluation and cannot by itself authorize paper or live execution.
+
+### Example Analysis
+
+After export, the predictions ledger can be joined to separately sourced futures
+prices with `scripts/join_lstm_paper_inputs.py`, using
+`--prediction-manifest <export>/manifest.json`. The join remains diagnostic and
+requires exact timestamp equality and a provenance manifest for futures data.
+
+But these are diagnostic studies, not trading signals or approval gates.
+
 ## Limitations and next step
 
 OHLCV direction labels do not represent executable orders, queue position,
@@ -443,7 +523,6 @@ sample containment/order checks. The `forward` block is a historical holdout,
 not untouched prospective data. These artifacts remain diagnostic, not a full
 execution study or evidence of profitability.
 
-Next step: run LSTM validation experiment on SBER 15m with 500-bar training and
-100-bar validation; compare log loss and balanced accuracy against logistic
-baseline and majority predictor. Record all three run artifacts and document
-whether neural model justifies further investigation.
+The diagnostic export feature retrains on frozen historical inputs for
+offline analysis without modifying live systems. Future work: integrate with
+a separate execution cost simulator and matched buy-and-hold baselines.

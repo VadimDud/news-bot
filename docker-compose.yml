@@ -48,6 +48,7 @@ services:
       NO_PROXY: "localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,.local,api.relaymodels.com,relaymodels.com,api.deepseek.com,api.moonshot.cn,open.bigmodel.cn,opencode.ai,dindindon.ru"
     volumes:
       - ./dbdata:/app/dbdata
+      - ${HOME}/.local/state/tbank-pilot/trio-control:/trio-control
       - /home/vadman1/.config/opencode:/home/botuser/.config/opencode:ro
       - ./config/opencode/agent:/home/botuser/.config/opencode/agent:ro
       - ./dbdata/opencode_sessions:/home/botuser/.local/share/opencode

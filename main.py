@@ -34,7 +34,7 @@ from bot.finance import fetch_news
 from bot.i18n import t
 from bot.macro_monitor import build_linker_alert
 from bot.middlewares import LanguageMiddleware
-from bot.handlers import start, language, finance, admin, channels, ai
+from bot.handlers import start, language, finance, admin, channels, ai, trade_control
 from bot.news_processor import (
     global_scan, format_channel_news, compute_hash,
 )
@@ -369,6 +369,7 @@ async def main():
     dp.callback_query.middleware(LanguageMiddleware())
 
     dp.include_routers(
+        trade_control.router,
         start.router,
         language.router,
         admin.router,
@@ -390,9 +391,11 @@ async def main():
     )
     scheduler.start()
 
+    notifier = asyncio.create_task(trade_control.notify(bot))
     try:
         await dp.start_polling(bot)
     finally:
+        notifier.cancel()
         scheduler.shutdown(wait=False)
         await bot.session.close()
         await close_db()

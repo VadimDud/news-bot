@@ -1,0 +1,3 @@
+FROM tech_news_bot-bot:before-trade-control-2912
+COPY main.py /app/main.py
+COPY bot/handlers/trade_control.py /app/bot/handlers/trade_control.py

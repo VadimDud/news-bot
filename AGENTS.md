@@ -8,7 +8,7 @@ Telegram bot for thematic news feeds with AI analysis. Python 3.12+ (Docker uses
 
 - Act as the agent manager: decompose non-trivial work, delegate bounded tasks,
   integrate results, and remain responsible for correctness and verification.
-- Use configured RelayModels agents by default to reduce main-agent context and
+- Use configured OpenAI agents by default to reduce main-agent context and
   token usage. Prefer `explore` or `deepseek-flash` for read-only discovery,
   `cheap-research` for compact checks, `mimo-fast` as a research fallback, and
   `general` for scoped implementation or independent review.
@@ -21,7 +21,8 @@ Telegram bot for thematic news feeds with AI analysis. Python 3.12+ (Docker uses
   inspect resulting changes, and run appropriate tests before reporting success.
 - Keep delegated write scopes separate. Research agents stay read-only; do not
   delegate production changes, deployment or live trading without authorization.
-- If an agent/model is unavailable, use another configured RelayModels agent;
+- Keep routine research summaries under 100 words unless more detail is needed.
+- If an agent/model is unavailable, use another configured OpenAI agent;
   avoid repeated failed calls. Report blockers honestly. Do not claim measured
   token or monetary savings unless usage/cost evidence is available.
 

@@ -1,7 +1,8 @@
 ---
 description: Fast read-only researcher for trading_moex strategies, backtests, signal pipelines, and test design. Use for repository exploration before implementation.
 mode: all
-model: relaymodels/deepseek-v4-flash
+model: openai/gpt-6.3-astra#low
+steps: 8
 permission:
   read:
     "*": allow

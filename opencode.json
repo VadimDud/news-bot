@@ -1,8 +1,7 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "openai/gpt-6.3-astra",
-  "small_model": "openai/gpt-6.3-astra-fast",
-  "agent": {
+  "agents": {
     "build": {
       "model": "openai/gpt-6.3-astra"
     },
@@ -10,20 +9,18 @@
       "model": "openai/gpt-6.3-astra"
     },
     "general": {
-      "model": "openai/gpt-6.3-astra"
+      "model": "openai/gpt-6.3-astra#medium"
     },
     "explore": {
-      "model": "openai/gpt-6.3-astra-fast"
+      "model": "openai/gpt-6.3-astra#low",
+      "steps": 8
     },
-    "deepseek-flash": {
-      "model": "openai/gpt-6.3-astra-fast"
+    "chat": {
+      "model": "openai/gpt-6.3-astra#low"
     },
-    "mimo-fast": {
-      "model": "openai/gpt-6.3-astra-fast"
-    },
-    "cheap-research": {
-      "model": "openai/gpt-6.3-astra-fast"
-    }
+    "deepseek-flash": {"model": "openai/gpt-6.3-astra#low", "steps": 8},
+    "mimo-fast": {"model": "openai/gpt-6.3-astra#low", "steps": 8},
+    "cheap-research": {"model": "openai/gpt-6.3-astra#low", "steps": 6}
   },
   "share": "disabled",
   "snapshot": true,

@@ -1,7 +1,8 @@
 ---
-description: Low-cost read-only fallback researcher when DeepSeek Flash and MiMo are unavailable. Use for repository discovery and compact test plans.
+description: OpenAI read-only researcher for compact test plans and targeted checks.
 mode: all
-model: relaymodels/claude-haiku-4-5
+model: openai/gpt-6.3-astra#low
+steps: 6
 permission:
   read:
     "*": allow

@@ -1,7 +1,8 @@
 ---
-description: Backup fast read-only researcher for trading_moex when DeepSeek Flash is unavailable. Use for code discovery and test-plan preparation.
+description: OpenAI read-only researcher for code discovery and test plans.
 mode: all
-model: relaymodels/mimo-v2.5
+model: openai/gpt-6.3-astra#low
+steps: 8
 permission:
   read:
     "*": allow
